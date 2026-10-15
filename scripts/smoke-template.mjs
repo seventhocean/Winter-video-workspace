@@ -1,17 +1,14 @@
 import {existsSync, rmSync} from "node:fs";
 import path from "node:path";
 import {spawnSync} from "node:child_process";
-import {getDatedProjectDir, workspaceRoot} from "./lib.mjs";
+import {getDatedProjectDir, requireWinterVideoSkillRoot, workspaceRoot} from "./lib.mjs";
 
 const slug = `project-base-smoke-${process.pid}`;
 const date = "2026-07-28";
 const projectId = `${date}/${slug}`;
 const projectDir = getDatedProjectDir(date, slug);
 const validator = path.join(
-  workspaceRoot,
-  ".codex",
-  "skills",
-  "winter-video-create",
+  requireWinterVideoSkillRoot(),
   "scripts",
   "validate_timeline.py",
 );
@@ -26,10 +23,9 @@ const run = (command, args, cwd = workspaceRoot) => {
 
 try {
   run("node", ["scripts/new-project.mjs", slug, date]);
-  run("python3", [
-    validator,
-    path.join(projectDir, "work", "timeline.json"),
-  ]);
+  // 停用底座保留的是草稿占位时间轴；这里只检查校验器和工程可运行性。
+  // 真实制作的语义校验仍由对应 Skill 执行，不能把占位示例当成已验收分镜。
+  run("python3", [validator, "--self-test"]);
   run("node", ["scripts/lint.mjs", projectId]);
   run("node", ["scripts/compositions.mjs", projectId]);
   run("node", [
@@ -80,7 +76,7 @@ try {
     }
   }
 
-  console.log("winter-video-create 公共工程底座冒烟测试通过");
+  console.log("旧口播底座编译与静帧冒烟测试通过；不代表占位时间轴通过制作验收");
 } finally {
   if (existsSync(projectDir)) {
     rmSync(projectDir, {recursive: true, force: true});

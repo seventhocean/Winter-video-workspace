@@ -41,6 +41,16 @@ if (!existsSync(template) || !existsSync(captureTemplate)) {
   throw new Error(`video-shotcraft 模板不完整：${skillRoot}`);
 }
 
+const format = {width: 1440, height: 1080, fps: 30};
+let rootSource = readFileSync(path.join(template, "src", "Root.tsx"), "utf8");
+for (const [key, value] of Object.entries(format)) {
+  const pattern = new RegExp(`${key}=\\{\\d+\\}`, "g");
+  if ((rootSource.match(pattern) ?? []).length !== 1) {
+    throw new Error(`Shotcraft 模板的 ${key} 配置已变化，请先核对初始化适配`);
+  }
+  rootSource = rootSource.replace(pattern, `${key}={${value}}`);
+}
+
 mkdirSync(path.dirname(target), {recursive: true});
 cpSync(template, target, {
   recursive: true,
@@ -52,6 +62,7 @@ cpSync(template, target, {
   },
 });
 
+writeFileSync(path.join(target, "src", "Root.tsx"), rootSource);
 mkdirSync(path.join(target, "scripts"), {recursive: true});
 mkdirSync(path.join(target, "work"), {recursive: true});
 mkdirSync(path.join(target, "output"), {recursive: true});
@@ -73,6 +84,7 @@ writeFileSync(
       templateSource: template,
       sourcePolicy: "link-only",
       dependencyPolicy: "workspace-shared",
+      format,
       deliveryStatus: "draft",
       lifecycle: {
         state: "active",
@@ -88,7 +100,7 @@ writeFileSync(
 
 writeFileSync(
   path.join(target, "work", "制作规格.md"),
-  `---\n项目: ${slug}\n创建日期: ${date}\n模板: video-shotcraft\n状态: 草稿\n---\n# 制作规格\n\n- 目标：基于 Shotcraft 镜头语言制作高质量产品动效。\n- 默认 Composition：\`AiflPromo\`（1920×1080、30fps）。\n- 素材规则：真实页面先采集全页 2x 截图、元素切片和 layout.json。\n- 改造规则：保留节奏骨架，按本期内容重做页面素材、文案、镜头与声音钉帧。\n- 验收：每个镜头检查入场、动作峰值、落定三帧，再检查整片节奏与清晰度。\n`,
+  `---\n项目: ${slug}\n创建日期: ${date}\n模板: video-shotcraft\n状态: 草稿\n---\n# 制作规格\n\n- 目标：基于 Shotcraft 镜头语言制作高质量产品动效。\n- 默认 Composition：\`AiflPromo\`（4:3，1440×1080、30fps），已同步写入 src/Root.tsx 和 project.json。\n- 本片明确要求其他画幅时，同步调整 Composition、项目登记和本规格；历史工程保留原画幅。\n- 素材规则：真实页面先采集全页 2x 截图、元素切片和 layout.json。\n- 改造规则：上游示例为 16:9，初始化只设置本工作区输出画幅；制作前按 4:3 逐镜调整构图与运镜，保留节奏骨架，替换本期素材、文案及声音钉帧。\n- 验收：每个镜头检查入场、动作峰值、落定三帧，再检查整片节奏与清晰度。\n`,
 );
 
 console.log(`已创建 Shotcraft 项目：${target}`);

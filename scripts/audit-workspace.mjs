@@ -66,7 +66,7 @@ for (const projectDir of listProjectDirs()) {
   walk(
     projectDir,
     (absolute, entry) => {
-      if (entry.isDirectory() && nestedEnvironmentNames.has(entry.name)) {
+      if (nestedEnvironmentNames.has(entry.name)) {
         nestedEnvironments.push(path.relative(workspaceRoot, absolute));
       }
     },
@@ -110,6 +110,11 @@ const projectRows = listProjectDirs().map((projectDir) => ({
   项目配置: existsSync(path.join(projectDir, "project.json")) ? "正常" : "缺失",
 }));
 
+const skillRoot = path.join(workspaceRoot, ".codex", "skills");
+const invalidSkills = readdirSync(skillRoot).filter(
+  (name) => !existsSync(path.join(skillRoot, name, "SKILL.md")),
+);
+
 console.log("工作区沉淀审计");
 console.log(`根目录：${workspaceRoot}`);
 console.log(`项目数量：${projectRows.length}`);
@@ -123,6 +128,10 @@ if (cacheRows.length) {
 }
 
 const issues = [
+  ...invalidSkills.map((name) => `Skill 入口缺失或失效：.codex/skills/${name}`),
+  ...projectRows
+    .filter((row) => row.项目配置 === "缺失")
+    .map((row) => `项目缺少登记：projects/${row.项目}/project.json`),
   ...unexpectedTopLevel.map((item) => `意外的顶层内容：${item}`),
   ...residues.map((item) => `系统残留：${path.relative(workspaceRoot, item)}`),
   ...nestedEnvironments.map((item) => `项目内重复环境：${item}`),

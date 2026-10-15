@@ -3,13 +3,14 @@ import {
   lstatSync,
   readFileSync,
   readdirSync,
+  realpathSync,
   statSync,
   writeFileSync,
 } from "node:fs";
 import {createHash} from "node:crypto";
 import {createReadStream} from "node:fs";
 import path from "node:path";
-import {projectsRoot} from "./lib.mjs";
+import {projectsRoot, workspaceRoot} from "./lib.mjs";
 
 export const defaultRetentionDays = 30;
 
@@ -82,6 +83,19 @@ export const hashFile = async (file) => {
   const hash = createHash("sha256");
   for await (const chunk of createReadStream(file)) hash.update(chunk);
   return hash.digest("hex");
+};
+
+export const assertExternalDelivery = (file) => {
+  const target = existsSync(file) || lstatSync(file, {throwIfNoEntry: false})?.isSymbolicLink()
+    ? realpathSync(file)
+    : path.join(realpathSync(path.dirname(file)), path.basename(file));
+  const relative = path.relative(realpathSync(workspaceRoot), target);
+  if (
+    relative === "" ||
+    (relative !== ".." && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative))
+  ) {
+    throw new Error(`正式交付必须位于工作区之外：${file}`);
+  }
 };
 
 export const assertSafeProjectDir = (projectDir) => {

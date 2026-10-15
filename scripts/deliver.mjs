@@ -10,6 +10,7 @@ import {
 import {createHash} from "node:crypto";
 import path from "node:path";
 import {getProjectDir} from "./lib.mjs";
+import {assertExternalDelivery} from "./project-lifecycle.mjs";
 
 const hashFile = async (file) => {
   const hash = createHash("sha256");
@@ -78,6 +79,13 @@ const sourceArg = process.argv[3];
 const deliveryDirArg = process.argv[4];
 const outputName = process.argv[5];
 
+if (
+  outputName &&
+  (outputName.includes("/") || outputName === "." || outputName === "..")
+) {
+  throw new Error("交付名称只能是文件名，不能包含目录");
+}
+
 if (!sourceArg || !deliveryDirArg) {
   throw new Error(
     "用法：npm run deliver -- <项目名> <工程内输出或绝对路径> <当天交付目录> [交付文件名]",
@@ -94,6 +102,7 @@ if (!existsSync(source) || !statSync(source).isFile()) {
 const deliveryDir = path.resolve(deliveryDirArg);
 mkdirSync(deliveryDir, {recursive: true});
 const target = path.join(deliveryDir, outputName ?? path.basename(source));
+assertExternalDelivery(target);
 
 const sourceHash = await hashFile(source);
 if (existsSync(target)) {

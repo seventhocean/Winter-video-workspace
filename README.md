@@ -1,6 +1,10 @@
 # Winter 视频中央工作区
 
-这里是一条稳定的视频生产线，不是长期素材库，也不是 Skill 仓库。
+这里是开放的视频制作工作底座：按需调用第三方或个人 Skill，统一管理单期工程、共享依赖、素材链接、渲染和交付。
+
+Winter Video Agent 在独立仓库维护口播、产品宣传和知识讲解三条自有工作流；两边分别维护自己的流程与运行环境，不互相作为硬依赖。本工作区保留管理工具，制作方法与模板继续归各自 Skill。
+
+新视频默认 4:3（1440×1080／30fps），本片明确要求其他比例时按本片要求执行。视频剪辑、动画和素材的入口分工见 [视频 Skill 使用索引](docs/video-skills.md)，其中记录了精简后的常用入口及可恢复的停用记录。
 
 ## 长期保留
 
@@ -37,7 +41,7 @@ projects/<YYYY-MM-DD>/<项目名>/
 ## 日常使用
 
 ```bash
-# 建立一期工程，默认交付后保留 30 天
+# 旧口播底座的兼容入口，默认交付后保留 30 天
 npm run new -- <项目名> <YYYY-MM-DD>
 
 # 零拷贝链接原片
@@ -64,4 +68,14 @@ npm run cleanup
 npm run cleanup -- --confirm
 ```
 
-清理永远以完整单期目录为边界。未交付、永久保留、尚未到期，或任一已登记交付文件缺失、哈希变化的项目都会被跳过。
+清理以完整单期目录为边界。未交付、永久保留、尚未到期，或任一已登记交付文件缺失、哈希变化、实际位置仍在工作区内的项目都会被跳过。交付命令也拒绝把工作区内部文件登记为正式交付，包括指回工作区的符号链接。
+
+日常整理先运行 `npm run audit` 和 `npm run cleanup`；确认范围后用 `npm run cleanup -- --confirm` 清理到期项目。Git 只保留管理脚本、依赖清单、Skill 入口与简明说明，单期视频、图片、分析过程和缓存均不提交。
+
+新纯动画项目使用当前常用入口 `winter-art-motion`，其初始化底座默认 4:3：
+
+```bash
+python3 /Users/winter/.codex/skills/winter-art-motion/scripts/pipeline.py init \
+  --workspace /Users/winter/Documents/Project/Winter-video-workspace \
+  --name <项目名> --date <YYYY-MM-DD>
+```

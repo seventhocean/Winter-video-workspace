@@ -3,6 +3,7 @@ import path from "node:path";
 import {getProjectDir, listProjectDirs, projectsRoot} from "./lib.mjs";
 import {
   assertSafeProjectDir,
+  assertExternalDelivery,
   formatBytes,
   hashFile,
   lifecycleFor,
@@ -79,6 +80,13 @@ for (const {projectDir, project} of eligible) {
       console.warn(
         `跳过，交付文件或哈希记录缺失：${projectIdFor(projectDir)} -> ${delivery.path ?? "未知路径"}`,
       );
+      deliveryValid = false;
+      break;
+    }
+    try {
+      assertExternalDelivery(delivery.path);
+    } catch (error) {
+      console.warn(`跳过，交付仍在工作区内：${projectIdFor(projectDir)} -> ${error.message}`);
       deliveryValid = false;
       break;
     }
