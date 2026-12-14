@@ -6,6 +6,7 @@
   "description": "Winter 的集中式视频剪辑与动画工作区",
   "scripts": {
     "new": "node scripts/new-project.mjs",
+    "new:explainer": "node scripts/new-explainer-project.mjs",
     "new:shotcraft": "node scripts/new-shotcraft-project.mjs",
     "link-asset": "node scripts/link-asset.mjs",
     "shotcraft:capture": "node scripts/shotcraft-capture.mjs",
@@ -23,8 +24,19 @@
     "cleanup": "node scripts/cleanup-projects.mjs",
     "audit": "node scripts/audit-workspace.mjs",
     "check": "node scripts/check-workspace.mjs",
-    "smoke": "node scripts/smoke-template.mjs",
-    "hyperframes": "npx --yes hyperframes@0.7.77"
+    "smoke": "npm run check && npm run check:remotion && npm test",
+    "hyperframes": "npx --yes hyperframes@0.7.77",
+    "new:blank": "node scripts/new-blank-project.mjs",
+    "check:remotion": "node scripts/check-workspace.mjs remotion",
+    "check:hyperframes": "node scripts/check-workspace.mjs hyperframes",
+    "check:legacy": "node scripts/check-workspace.mjs legacy",
+    "check:explainer": "node scripts/check-workspace.mjs explainer",
+    "smoke:legacy": "node scripts/smoke-template.mjs",
+    "test": "node --test scripts/tests/*.test.mjs",
+    "verify": "node scripts/verify-deliveries.mjs",
+    "cues": "node scripts/cues.mjs",
+    "qa": "node scripts/qa.mjs",
+    "check:voice": "node scripts/check-workspace.mjs voice"
   },
   "dependencies": {
     "@react-three/fiber": "9.7.0",
@@ -33,6 +45,8 @@
     "@remotion/motion-blur": "4.0.499",
     "@remotion/tailwind-v4": "4.0.499",
     "@remotion/three": "4.0.499",
+    "p5": "2.3.3",
+    "p5.brush": "2.2.3",
     "puppeteer": "25.4.0",
     "react": "19.2.3",
     "react-dom": "19.2.3",

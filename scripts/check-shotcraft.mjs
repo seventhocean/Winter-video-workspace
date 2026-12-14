@@ -1,3 +1,4 @@
+import {sources} from "./config.mjs";
 import {existsSync, readFileSync, rmSync} from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -5,10 +6,10 @@ import {spawnSync} from "node:child_process";
 import {pathToFileURL} from "node:url";
 import {workspaceRoot} from "./lib.mjs";
 
-const skillRoot =
-  process.env.SHOTCRAFT_SKILL_ROOT ??
-  path.join(os.homedir(), ".codex", "skills", "video-shotcraft");
-const chrome = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const skillRoot = sources.shotcraft;
+const chrome =
+  process.env.PUPPETEER_EXECUTABLE_PATH ||
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const packages = [
   "puppeteer",
   "three",
@@ -56,20 +57,21 @@ for (const [command, versionArg] of [
 
 if (!failed) {
   const screenshot = path.join(os.tmpdir(), `shotcraft-browser-${process.pid}.png`);
+  let browser;
   try {
     const puppeteerUrl = pathToFileURL(
       path.join(workspaceRoot, "node_modules", "puppeteer", "lib", "puppeteer", "puppeteer.js"),
     );
     const {default: puppeteer} = await import(puppeteerUrl.href);
-    const browser = await puppeteer.launch({executablePath: chrome, headless: true});
+    browser = await puppeteer.launch({executablePath: chrome, headless: true});
     const page = await browser.newPage();
     await page.setViewport({width: 640, height: 360, deviceScaleFactor: 2});
     await page.setContent("<main style='font:48px sans-serif'>Shotcraft OK</main>");
     await page.screenshot({path: screenshot});
-    await browser.close();
     if (!existsSync(screenshot)) fail("Puppeteer 截图输出");
   } finally {
     rmSync(screenshot, {force: true});
+    await browser?.close();
   }
 }
 

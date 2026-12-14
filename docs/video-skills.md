@@ -1,51 +1,24 @@
-# 视频 Skill 使用索引
+# 视频制作路线
 
-本页只记录工作区的选用入口与接入方式。Skill 的方法、代码和模板以各自源目录为准，不在工作区复制维护。已安装不代表整条制作路线已通过本机验证。
+先按 [Project 路由表](../../AGENTS.md) 选择工作区。以下路径按本机 Project 目录布局解析。新片用本工作区的 [当前规格](../AGENTS.md)，历史工程按项目登记和实际合成保留。
 
-## 常用入口
-
-| Skill | 用途 | 接入方式 |
+| 任务 | 选用入口 | 先验证什么 |
 | --- | --- | --- |
-| [video-use](/Users/winter/Documents/Project/video-use/SKILL.md) | 已有视频的剪辑、转写、字幕、音频和成片检查 | `.codex/skills/video-use` 链接到独立源码仓库 |
-| [winter-art-motion](/Users/winter/.codex/skills/winter-art-motion/SKILL.md) | 独立动画、解释动画、纸艺视频及口播内插动画 | `.codex/skills/winter-art-motion` 链接到全局目录 |
-| [video-talkcraft](/Users/winter/.codex/skills/video-talkcraft/SKILL.md) | 用文稿、成品配音和素材编排讲解视频 | 全局安装，按任务调用 |
-| [video-shotcraft](/Users/winter/.codex/skills/video-shotcraft/SKILL.md) | 网页、软件、产品宣传与单个产品镜头 | 全局安装；工作区提供初始化、页面采集和检查命令 |
+| 真人口播新片 | [Winter Video Agent](../../winter-video-agent/skills/winter-video-agent/SKILL.md) | 在其独立仓库执行，不要求本工作区的旧口播底座 |
+| 科技讲解、实操演示、独立动画 | [讲解片规范](benchmark-tech-explainer.md) 和当前引擎的制作 Skill | `new:blank` 只建目录和登记，按本片内容定制 |
+| React、逐帧动画、Three.js、p5.js | 当前客户端 Remotion 插件或根目录共享依赖 | `npm run check:remotion`。Remotion 的入口为 `src/index.ts` |
+| HTML 和网页混剪 | [HyperFrames](../../Winter-third-party-skill/hyperframes/SKILL.md) 或当前插件 | `npm run check:hyperframes` 离线检查固定版本。用 `npm run hyperframes -- lint <项目目录>` 和 `inspect` 检查 HTML |
+| 网页和产品宣传 | [video-shotcraft](../../Winter-third-party-skill/video-shotcraft/SKILL.md) | `npm run check:shotcraft`。模板用 `new:shotcraft`，也可按需读单个镜头配方。确认脱敏数据后采集 2x 页面和布局 |
+| ThreeUI 组件 | [源码参考库](../../winter-video-references/threeui/) | `npm run check:threeui`。只复制获选的 Community 源码到本期适配 |
+| 自动配音 | [winter-voice-dubbing](../../Winter-private-skill/winter-voice-dubbing/SKILL.md) | 豆包 2.0 专属克隆 `S_pGGnXXl12`，`seed-icl-2.0`，带 `--instruction`、`--speech-rate 10`、`--subtitle`。声线和语速变动后更新词点 |
+| 一手官网证据 | [web-access](../../Winter-third-party-skill/web-access/SKILL.md) | 明确所需页面与证据，确认个人和敏感信息处理情况 |
 
-## 按需补充
+## 专项能力
 
-| Skill | 用途 | 接入方式 |
-| --- | --- | --- |
-| [huashu-art-motion](/Users/winter/.agents/skills/huashu-art-motion/SKILL.md) | 艺术动画、角色合成和图形解说 | 全局安装 |
-| [anything2explainer](/Users/winter/.codex/skills/anything2explainer/SKILL.md) | 黑底 MG 科普讲解 | 全局安装 |
-| [manim-video](/Users/winter/Documents/Project/video-use/skills/manim-video/SKILL.md) | 数学、算法和技术结构动画 | video-use 内置模块 |
+私有仓库按需直读 `gen-image`、`gen-video`、`winter-cover-style`、`winter-video-image-style`、`winter-publish-check` 和 `ah-douyin-clean-downloader`。第三方仓库的 `dbs` 系列用于文案，精选动效 Skill（`disney-animation-rule-skill`、`brand-launch-video-star`、`fisheye-motion`、`ruler-progress-render`）可按需直读用于动效张力与微组件设计。按授权范围处理参考下载和逐字稿。全局 Skill 列表不决定本地仓库是否可用。
 
-辅助能力按任务选用：
+## 历史兼容
 
-- Remotion、HyperFrames：对应引擎的官方插件 Skill；读取当前安装版本，避免固定引用旧缓存路径。
-- ChatCut：先读取 `chatcut:chatcut-plugin-basics`，区分 Hosted 与 Desktop，再使用相应剪辑、配音、生成或导出能力。
-- imagegen、gen-video、小云雀：准备生成图片或视频素材；服务认证、额度和运行环境在执行前核对。
-- winter-video-image-style：复用已确认的视频内插画风格。
-- ah-douyin-clean-downloader：授权范围内的参考下载与逐字稿归档。
-- winter-publish-check、dbs 内容类 Skill：发布检查和文案辅助。
-- ThreeUI：工作区同级的可选视觉源码库，按需运行 `npm run check:threeui`，不作为独立制作流程。
-
-## 执行边界
-
-- 新视频默认 4:3、1440×1080／30fps；本片明确要求其他规格时以本片要求为准，保留历史工程原画幅。
-- 单期工程、生成素材、分析过程和输出放在 `projects/<日期>/<项目名>/`，共享根目录依赖。
-- 第三方 Skill 中的项目级安装步骤、默认输出目录与工作区规则冲突时，按工作区和用户要求适配。
-- 正式交付使用 `npm run deliver`，目标位于工作区外，并核验 SHA-256。
-- 工作区用于开放接入与单期制作；Winter Video Agent 的三条自有工作流在其独立仓库维护。
-
-## 已下线入口
-
-`winter-video-create`、`contact-wheel`、`gbro-collage-broll`、`winter-tiangong` 已可恢复地下线。`npm run new` 及旧口播底座检查仍从原私有仓库读取兼容源码，不重新启用 Skill。
-
-`talking-head-recut`、`media-use` 和旧独立 HyperFrames 系列也已下线；HyperFrames 采用当前插件版。
-
-安装精简与恢复证据保存在全局备份目录，不在工作区重复保存：
-
-- [2026-10-06 清理记录](/Users/winter/.codex/skill-backups/2026-10-06-video-cleanup/)
-- [2026-10-07 精简记录](/Users/winter/.codex/skill-backups/2026-10-07-video-trim/)
-
-需要恢复时，使用对应目录 `removed/transaction.json` 调用原 Skill 管理器；先检查与当前安装是否冲突。工作区文件归位记录见 [2026-10-14 边界修复](history/2026-10-14-workspace-boundary-repair.md)。
+- `npm run new:explainer` 使用 [旧知识讲解模板](../../winter-video-agent/skills/winter-video-agent/references/knowledge-explainer.md) 和参考库中的 GSAP。模板与脚本路径分开配置。只有该入口需要这两项。
+- `npm run new`、`check:legacy`、`smoke:legacy` 仅供原 `winter-video-create` 兼容底座可用时维护旧模板。`winter-art-motion` 已下线。保留旧片源码，勿重建全局挂载。
+- [video-use](../../video-use/SKILL.md) 与其 [Manim 模块](../../video-use/skills/manim-video/SKILL.md) 只用于旧版粗剪和数学动画参考。`anything2explainer` 可按需查看黑底动效。历史清理依据见 [边界修复记录](history/2026-10-14-workspace-boundary-repair.md)。

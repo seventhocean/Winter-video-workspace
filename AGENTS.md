@@ -1,8 +1,8 @@
 # AGENTS.md
 
-这是 Winter 唯一的视频项目管理、剪辑、动画制作与渲染工作区。
+这是 Winter 的开放视频工作区，负责单期工程、剪辑、动画和渲染。真人口播新片按上级 [路由表](../AGENTS.md) 进入独立的 Winter Video Agent。以下目录和交付规则适用于本工作区。
 
-工作区只负责集中保存单期项目、共享依赖、素材链接、缓存、工程输出和正式交付；视频制作能力、规则、校验器和公共工程底座完整归属于各自 Skill，不在工作区维护第二份 Skill 模板。
+工作区只负责集中保存单期项目、共享依赖、素材链接、缓存、工程输出和正式交付；专项制作方法、校验器和工程模板归各自 Skill，跨项目的时间轴转换和技术检查归根目录脚本，不在工作区维护第二份 Skill 模板。
 
 必须使用中文交流，项目文档也使用中文。
 
@@ -17,50 +17,22 @@
 7. 根目录的 `node_modules`、Remotion 浏览器、`~/.npm` 和 HyperFrames NPX 缓存属于共享工具缓存，默认保留。
 8. 清理单期项目时不得删除共享依赖；先区分原始素材、最终资产、可再生预览和工具缓存。
 9. 首次在本会话执行项目创建、制作或渲染前，读取本 AGENTS.md 和对应 Skill，并运行 `npm run check`；环境变化或出现相关故障时再复检。纯阅读、审阅和文案整理不以运行环境检查为前置。预检失败时定位受影响资源，只暂停依赖该资源的步骤，其余已授权工作继续。恢复历史项目状态时再读取 `docs/history/2026-07-28-workspace-handoff.md`，其中的历史流程按当前规则核对。正式渲染前按当前制作 Skill 完成风格帧／短样片确认，已有明确批准可按其范围复用。
-10. `npm run new` 是旧口播工程的兼容入口，仍直接从已停用的 `winter-video-create` 原仓库内 `assets/remotion-project-base/` 创建项目；保留该底座与源码，不重新启用 Skill。新纯动画项目使用 `winter-art-motion` 的初始化脚本；工作区不得维护第二份 Skill 模板。
+10. 新纯动画和定制讲解使用 `npm run new:blank` 创建单期目录和登记，按所选引擎与 Skill 编写本片源码。产品模板使用 `new:shotcraft`。`new` 与 `new:explainer` 仅为历史兼容。旧底座缺失只影响对应入口，禁止重新挂载已停用的 Skill 或复制第二份模板。
 11. `projects/` 是可删除的单期工作数据，不进入 Git；共享能力只能留在 Skill、根目录脚本或经过复用验证的 `shared/` 中。
 12. 新项目默认在正式交付后保留 30 天；可调整为 7 天、其他天数或永久保留。自动清理只处理已交付且到期的完整项目目录，并必须再次验证交付文件的 SHA-256。
-13. 新视频默认画幅为 4:3，未指定分辨率时采用 1440×1080／30fps；用户对本片有其他要求时以本片要求为准。保留历史项目原画幅，不批量改写。
+13. 新视频默认画幅为 16:9，未指定分辨率时采用 1920×1080／30fps；用户对本片有其他要求时以本片要求为准。保留历史项目原画幅，不批量改写。
 
 ## 常用外部目录
 
 - `/Users/winter/Documents/Obsidian/Owner_known/02-AI自媒体/`：自媒体工作目录，常作为视频制作的素材来源。需要使用时，通过 `npm run link-asset` 链接到对应项目，不在此目录创建视频工程或安装视频依赖。
 - `/Users/winter/Movies/Videos/`：视频存储目录。原始口播与录屏按当天目录保留，正式成片通过 `npm run deliver` 复制到当天目录的 `edit/`。
-- `../threeui/`：可选的 ThreeUI 视觉源码资产库。默认从工作区同级目录发现，也可用 `THREEUI_ROOT` 指向其他克隆；只读取并把选中的 Community 源码复制进单期项目适配，不在仓库内安装依赖，不作为工作区硬依赖。
+- `/Users/winter/Movies/VoiceRefs/`：Winter 个人黄金参考干声母带与豆包复刻速查卡（永久保留，独立于工作区 30 天自动清理）。
+- `../winter-video-references/threeui/`：可选的 ThreeUI 视觉源码资产库（也可通过 `THREEUI_ROOT` 指向其他克隆）；只读取并把选中的 Community 源码复制进单期项目适配，不在仓库内安装依赖，不作为工作区硬依赖。
 
-## 常用命令
+## 执行入口
 
-```bash
-npm run new -- <项目名> <YYYY-MM-DD>
-npm run new:shotcraft -- <项目名> <YYYY-MM-DD>
-npm run link-asset -- <项目名> <原始素材绝对路径> <项目内文件名>
-npm run shotcraft:capture -- <项目名>
-npm run check:shotcraft
-npm run check:threeui
-npm run smoke:shotcraft
-npm run lint -- <项目名>
-npm run compositions -- <项目名>
-npm run studio -- <项目名>
-npm run still -- <项目名> <Composition> <帧号>
-npm run render -- <项目名> <Composition> <输出文件名> --crf=18
-npm run deliver -- <项目名> <工程内输出> <当天交付目录> <交付文件名>
-npm run projects
-npm run retention -- <项目名> <7|30|keep>
-npm run cleanup
-npm run cleanup -- --confirm
-npm run audit
-npm run smoke
-```
-
-项目名只使用小写字母、数字和连字符。
-
-## Skill
-
-- `video-use`：口播剪辑、转写、字幕、音频边界和成片 QA。
-- `video-shotcraft`：产品页面采集、2.5D/3D 运镜、动效节奏与高质量宣传片镜头语言；项目仍由本工作区统一创建和渲染。
-- `winter-art-motion`：用 GPT／Codex 制作独立动画、解释动画与纸艺介绍片，按视觉效果选择代码、AI 图像或混合实现；源码和制作管线归该 Skill，复用根目录依赖，不改动既有口播母版。内容待定时只准备工具，不自行制作用户成片。
-- `huashu-art-motion`：按需使用的艺术动画、角色合成与图形解说方法，默认遵守工作区 4:3 画幅。
-
-`winter-video-create`、`contact-wheel`、`gbro-collage-broll`、`winter-tiangong` 已可恢复地下线。原有口播底座仅为兼容工具依赖，不作为默认制作路线。
-
-项目级 Skill 入口位于 `.codex/skills/`，真实源仍在各自 Skill 仓库中；工作区只调用，不拆分或复制 Skill 能力。
+- [日常命令与生命周期](README.md) · [当前制作路线](docs/video-skills.md) · [讲解片创作与参考镜头](docs/benchmark-tech-explainer.md) · [时间轴与成片质检](docs/timing-qa.md)。
+- 工作区默认值、上海日期及本机外部路径以 [scripts/config.mjs](scripts/config.mjs) 为准。本片明确要求优先。画幅变动时同步项目登记、实际构图和渲染入口。项目名只用小写字母、数字和连字符。
+- 首次制作前运行 `npm run check`，按所需能力选择 `check:remotion`、`check:hyperframes`、`check:shotcraft` 或 `check:threeui`。冷备 Skill 从三大仓库直读。
+- 科技讲解先明确观众收益、真实证据、重点镜头和可留白处。按实测词点写视觉编排表，画面与拟音共用事件。风格、运镜、配乐依题材决定。个人配音按 [winter-voice-dubbing](../Winter-private-skill/winter-voice-dubbing/SKILL.md) 执行。
+- 检查关键帧、终版 MP4 和小屏可读性，分别记录实测、实际观看与用户采用情况。交付后以 `project.json` 为准。附件或历史样片单独交付不启动清理。清理预览和确认须核验所有当前交付文件，异常跳过。

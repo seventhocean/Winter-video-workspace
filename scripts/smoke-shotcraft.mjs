@@ -1,10 +1,12 @@
+import {randomUUID} from "node:crypto";
+import {localDate} from "./config.mjs";
 import {existsSync, rmSync} from "node:fs";
 import path from "node:path";
 import {spawnSync} from "node:child_process";
 import {getDatedProjectDir, workspaceRoot} from "./lib.mjs";
 
-const slug = `shotcraft-smoke-${process.pid}`;
-const date = "2026-08-03";
+const slug = `shotcraft-smoke-${randomUUID()}`;
+const date = localDate();
 const projectId = `${date}/${slug}`;
 const projectDir = getDatedProjectDir(date, slug);
 
@@ -19,17 +21,13 @@ const run = (command, args) => {
   }
 };
 
+let created = false;
 try {
   run("node", ["scripts/check-shotcraft.mjs"]);
   run("node", ["scripts/new-shotcraft-project.mjs", slug, date]);
+  created = true;
   run("node", ["scripts/compositions.mjs", projectId]);
-  run("node", [
-    "scripts/still.mjs",
-    projectId,
-    "AiflPromo",
-    "150",
-    "shotcraft-smoke.png",
-  ]);
+  run("node", ["scripts/still.mjs", projectId, "AiflPromo", "150", "shotcraft-smoke.png"]);
   run("node", [
     "scripts/render.mjs",
     projectId,
@@ -48,17 +46,14 @@ try {
     path.join(projectDir, "output", "shotcraft-smoke.mp4"),
   ]);
 
-  for (const file of [
-    "output/shotcraft-smoke.png",
-    "output/shotcraft-smoke.mp4",
-  ]) {
+  for (const file of ["output/shotcraft-smoke.png", "output/shotcraft-smoke.mp4"]) {
     if (!existsSync(path.join(projectDir, file))) {
       throw new Error(`冒烟测试缺少输出：${file}`);
     }
   }
   console.log("video-shotcraft 静帧与短视频冒烟测试通过");
 } finally {
-  if (existsSync(projectDir)) {
+  if (created && existsSync(projectDir)) {
     rmSync(projectDir, {recursive: true, force: true});
   }
 }

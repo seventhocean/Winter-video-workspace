@@ -1,81 +1,79 @@
 # Winter 视频中央工作区
 
-这里是开放的视频制作工作底座：按需调用第三方或个人 Skill，统一管理单期工程、共享依赖、素材链接、渲染和交付。
+这里集中管理单期视频工程、共享依赖、素材链接、输出和交付。具体画面和创作方案留在单期工程，专项模板与制作能力由各自 Skill 维护。新真人口播由相邻的 Winter Video Agent 负责。
 
-Winter Video Agent 在独立仓库维护口播、产品宣传和知识讲解三条自有工作流；两边分别维护自己的流程与运行环境，不互相作为硬依赖。本工作区保留管理工具，制作方法与模板继续归各自 Skill。
+[工作区规则](AGENTS.md) · [制作入口](docs/video-skills.md) · [多风格参考](docs/benchmark-tech-explainer.md) · [事件与质检](docs/timing-qa.md)
 
-新视频默认 4:3（1440×1080／30fps），本片明确要求其他比例时按本片要求执行。视频剪辑、动画和素材的入口分工见 [视频 Skill 使用索引](docs/video-skills.md)，其中记录了精简后的常用入口及可恢复的停用记录。
+## 开工
 
-## 长期保留
+在根目录运行命令。新工程默认 16:9、1920×1080、30fps，日期按上海时间。默认值与路径集中在 [config.mjs](scripts/config.mjs)。按本期要求同步调整项目登记与实际合成。保留旧片原画幅。
 
-```text
-package.json / package-lock.json   共享依赖清单
-node_modules/                      所有项目共用的依赖
-scripts/                           建项目、素材链接、检查、渲染、交付和清理工具
-.codex/skills/                     Skill 入口链接，真实 Skill 保存在各自仓库
-shared/                            至少被两个真实项目验证过的公共组件
-cache/                             确实会跨项目复用的工具缓存
-docs/history/                      只在恢复旧工程时查阅的历史记录
+```bash
+npm run check
+npm run check:remotion
+npm run new:blank -- demo-film 2026-12-13
+npm run link-asset -- 2026-12-13/demo-film "/原片绝对路径/source.mov" source.mov
 ```
 
-## 单期工作目录
+`new:blank` 只建目录和登记，适合定制讲解与独立动画。按所用 Skill 编写入口。产品模板可直接选 `npm run new:shotcraft -- <项目名> [日期]`。旧知识讲解兼容入口是 `new:explainer`，旧口播兼容入口是 `new`。
+
+| 按需检查 | 覆盖范围 |
+| --- | --- |
+| `npm run check` | 目录、脚本、Node、npm、FFmpeg、FFprobe 与共享依赖位置 |
+| `npm run check:remotion` | 共享包版本和 Remotion CLI |
+| `npm run check:hyperframes` | 固定版本 CLI 的离线可用性。需要预热时从根目录运行 `npm run hyperframes -- --version` |
+| `npm run check:shotcraft` | 模板、依赖、Chrome 实际截图 |
+| `npm run check:voice` | 仅检查配音 Skill 入口，不调用接口或消耗额度 |
+| `npm run check:threeui` | 可选只读组件库 |
+| `npm run check:explainer` | 旧讲解模板、制作说明与 GSAP |
+| `npm run check:legacy` | 已停用的旧口播工程底座，仅限维护旧模板 |
+
+默认直接读相邻的三大仓库与参考库。可分别用 `SHOTCRAFT_SKILL_ROOT`、`WINTER_VOICE_SKILL_ROOT`、`THREEUI_ROOT`、`WINTER_VIDEO_AGENT_ROOT`、`EXPLAINER_GSAP_PATH` 覆盖相应位置。`WINTER_VIDEO_CREATE_SKILL_ROOT` 只影响旧口播入口。
+
+## 单期制作
 
 ```text
 projects/<YYYY-MM-DD>/<项目名>/
-├── project.json   项目身份、交付记录和保留策略
-├── src/           本期画面与动画代码
-├── public/        指向 Videos 原片的硬链接，以及本期生成素材
-├── work/          时间轴、字幕、分镜和 QA 过程文件
+├── project.json   项目登记、交付历史和保留策略
+├── src/           本期画面与动画实现
+├── public/        指向原片的硬链接及生成素材
+├── work/          时间轴、字幕、分镜和质检
 ├── output/        可再生成的预览和渲染结果
-└── edit/          工程内部的临时剪辑文件
+└── edit/          可选的项目内部临时剪辑目录
 ```
 
-`projects/` 整体不进入 Git。删除一个完整的单期目录不会删除根目录依赖、其他项目、Skill、`Videos` 原片或已交付成片。
-
-## 外部长期内容
-
-- 原始口播和录屏：`/Users/winter/Movies/Videos/<当天目录>/`
-- 正式成片：当天目录的 `edit/` 或用户明确指定的交付目录
-- 口播稿、分镜和制作记录：Obsidian
-
-## 日常使用
+`projects/` 不进入 Git。旧的 `projects/<项目名>/` 保持可用。同名工程用日期加项目名区分。原片留在 `~/Movies/Videos/`，硬链接共享内容，禁止原地编辑。Obsidian 仅保存文稿、事实口径、分镜和记录。所有项目共用根目录 `node_modules`。跨项目验证过的组件进入 `shared/`，工具缓存保留在 `cache/` 或原缓存目录。
 
 ```bash
-# 旧口播底座的兼容入口，默认交付后保留 30 天
-npm run new -- <项目名> <YYYY-MM-DD>
+npm run lint -- <项目>
+npm run compositions -- <项目>
+npm run studio -- <项目>
+npm run still -- <项目> <Composition> <帧号>
+npm run render -- <项目> <Composition> final.mp4 --crf=18
+npm run qa -- <项目> output/final.mp4 work/字幕.srt --sheet
+```
 
-# 零拷贝链接原片
-npm run link-asset -- <日期/项目名> <原片绝对路径> source.mov
+以上合成命令适合以 `src/index.ts` 为入口的 Remotion 项目。`lint` 优先使用本片 ESLint 配置，无配置时使用根目录的 Remotion 规则，再执行 TypeScript 检查。产品页面采集用 `npm run shotcraft:capture -- <项目>`。HyperFrames 使用 [专项命令](docs/video-skills.md)。正式渲染之前确认风格帧或短样片。
 
-# 查看所有项目、状态和真正可释放的空间
+## 正式交付与保留
+
+```bash
+npm run deliver -- <项目> output/final.mp4 "<当天目录>/edit" 成片.mp4
+npm run deliver -- <项目> work/字幕.srt "<当天目录>/edit"
+npm run deliver -- <项目> output/封面.png "<当天目录>/edit"
+npm run verify -- <项目>
 npm run projects
-
-# 审计顶层残留、孤立脚本、缓存和项目内重复依赖
-npm run audit
-
-# 改为交付后保留 7 天、30 天或永久保留
-npm run retention -- <日期/项目名> 7
-npm run retention -- <日期/项目名> 30
-npm run retention -- <日期/项目名> keep
-
-# 交付并累计登记每个正式文件的 SHA-256、交付时间和预计删除日
-npm run deliver -- <日期/项目名> output/final.mp4 <交付目录> <文件名>
-
-# 只预览达到清理条件的工程
+npm run retention -- <项目> keep
+npm run retention -- <项目> 30
 npm run cleanup
-
-# 删除到期工程；仍会逐个验证正式成片存在且 SHA-256 一致
-npm run cleanup -- --confirm
 ```
 
-清理以完整单期目录为边界。未交付、永久保留、尚未到期，或任一已登记交付文件缺失、哈希变化、实际位置仍在工作区内的项目都会被跳过。交付命令也拒绝把工作区内部文件登记为正式交付，包括指回工作区的符号链接。
+- 交付目标须在工作区外，默认交到当天目录的 `edit/`。脚本拒绝覆盖不同内容的同名文件，对源与目标执行 SHA-256 校验。
+- MP4、MOV、M4V、WebM、MKV 文件名默认表示正式视频。交付历史视频时明确附加 `--role=history`。可用角色为 `video`、`cover`、`subtitle`、`attachment`、`history`。仅交附件或历史版时项目保持活跃。首次正式视频交付才开始计算保留期。`delivery` 优先指向最新正式视频，`deliveries` 保留全部当前登记。
+- `lifecycle` 管理清理状态，交付记录不代表用户审美验收。最近一次新增交付起默认保留 30 天。相同路径和哈希重试不会改变期限。可显式调整为 1 至 3650 天（含 7 天）或 `keep`。保留策略修改、交付与确认清理互斥。运行意外中断后先核实进程再处理 `.lifecycle-lock`。
+- `npm run verify` 核对所有当前交付。文件在外部改名后可运行 `npm run verify -- <项目> --relocate "<原登记完整路径>" "<现有完整路径>"`，只在新位置 SHA-256 一致时迁移登记。已被新版替代并删除的旧封面、旧字幕或非唯一旧成片可运行 `npm run verify -- <项目> --retire "<原登记完整路径>" [原因]` 归档至 `deliveryHistory`（拒绝作废唯一正式成片）。两者均不移动或删除文件、不缩短期限、不以工程内副本代替外部交付。
+- `npm run cleanup` 只预览。项目已交付、到期、非永久保留，且所有当前登记文件仍在外部并通过哈希校验才列入可清理范围。数字为排除硬链接后的估算。明确确认后执行 `npm run cleanup -- <项目> --confirm`，省略项目会检查全部到期工程。确认时再次校验，按完整单期目录清理，保留根依赖、原片和外部交付。
 
-日常整理先运行 `npm run audit` 和 `npm run cleanup`；确认范围后用 `npm run cleanup -- --confirm` 清理到期项目。Git 只保留管理脚本、依赖清单、Skill 入口与简明说明，单期视频、图片、分析过程和缓存均不提交。
+## 维护
 
-新纯动画项目使用当前常用入口 `winter-art-motion`，其初始化底座默认 4:3：
-
-```bash
-python3 /Users/winter/.codex/skills/winter-art-motion/scripts/pipeline.py init \
-  --workspace /Users/winter/Documents/Project/Winter-video-workspace \
-  --name <项目名> --date <YYYY-MM-DD>
-```
+`npm run audit` 检查目录残留、登记、孤立脚本与项目内重复环境。`npm test` 在隔离目录运行回归测试。`npm run smoke` 依次运行基础检查、Remotion 检查和测试。`smoke:shotcraft` 用临时工程检查静帧与 30 帧短样片。`smoke:legacy` 仅针对可用的旧口播底座。历史流程仅供恢复旧工程时查阅。

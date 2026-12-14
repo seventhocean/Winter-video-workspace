@@ -1,32 +1,26 @@
-import {existsSync, readdirSync} from "node:fs";
-import {fileURLToPath} from "node:url";
+import {randomUUID} from "node:crypto";
+import {
+  existsSync,
+  readdirSync,
+  realpathSync,
+  mkdirSync,
+  renameSync,
+  writeFileSync,
+  rmSync,
+} from "node:fs";
+import {workspaceRoot, sources} from "./config.mjs";
 import path from "node:path";
 import {spawnSync} from "node:child_process";
 
-export const workspaceRoot = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  "..",
-);
-
+export {workspaceRoot};
 export const projectsRoot = path.join(workspaceRoot, "projects");
-
-const winterVideoSkillCandidates = [
-  process.env.WINTER_VIDEO_CREATE_SKILL_ROOT,
-  path.join(workspaceRoot, ".codex", "skills", "winter-video-create"),
-  "/Users/winter/Documents/Project/Winter-private-skill/winter-video-create",
-].filter(Boolean);
-
-export const winterVideoSkillRoot = winterVideoSkillCandidates.find((candidate) =>
-  existsSync(path.join(candidate, "SKILL.md")),
-);
-
 export const requireWinterVideoSkillRoot = () => {
-  if (!winterVideoSkillRoot) {
+  if (!existsSync(path.join(sources.legacy, "assets", "remotion-project-base"))) {
     throw new Error(
-      "找不到 winter-video-create Skill；可设置 WINTER_VIDEO_CREATE_SKILL_ROOT",
+      "旧口播底座未提供。仅维护旧模板时设置 WINTER_VIDEO_CREATE_SKILL_ROOT。新工程可用 npm run new:blank",
     );
   }
-  return winterVideoSkillRoot;
+  return sources.legacy;
 };
 
 export const requireSlug = (value) => {
@@ -48,15 +42,26 @@ export const requireProjectDate = (value) => {
   return value;
 };
 
-export const getDatedProjectDir = (date, slug) =>
-  path.join(projectsRoot, requireProjectDate(date), requireSlug(slug));
+export function getDatedProjectDir(date, slug) {
+  const dir = path.join(projectsRoot, requireProjectDate(date), requireSlug(slug));
+  for (const entry of [projectsRoot, path.dirname(dir), dir]) {
+    if (
+      existsSync(entry) &&
+      realpathSync(entry) !==
+        path.resolve(realpathSync(workspaceRoot), path.relative(workspaceRoot, entry))
+    ) {
+      throw new Error("拒绝使用链接到其他位置的工程目录 " + entry);
+    }
+  }
+  return dir;
+}
 
 export const listProjectDirs = () => {
   if (!existsSync(projectsRoot)) return [];
 
   const projects = [];
   for (const entry of readdirSync(projectsRoot, {withFileTypes: true})) {
-    if (!entry.isDirectory()) continue;
+    if (!entry.isDirectory() || entry.name.startsWith(".init-")) continue;
     const entryDir = path.join(projectsRoot, entry.name);
 
     // 兼容日期分层启用前的 projects/<项目名>/ 旧工程，包括早期未写 project.json 的工程。
@@ -72,7 +77,7 @@ export const listProjectDirs = () => {
     }
 
     for (const child of readdirSync(entryDir, {withFileTypes: true})) {
-      if (!child.isDirectory()) continue;
+      if (!child.isDirectory() || child.name.startsWith(".init-")) continue;
       projects.push(path.join(entryDir, child.name));
     }
   }
@@ -97,9 +102,7 @@ export const getProjectDir = (reference) => {
   }
 
   const slug = requireSlug(reference);
-  const matches = listProjectDirs().filter(
-    (projectDir) => path.basename(projectDir) === slug,
-  );
+  const matches = listProjectDirs().filter((projectDir) => path.basename(projectDir) === slug);
   if (matches.length === 0) {
     throw new Error(`项目不存在：${slug}`);
   }
@@ -112,15 +115,9 @@ export const getProjectDir = (reference) => {
   return matches[0];
 };
 
-export const remotionBin = path.join(
-  workspaceRoot,
-  "node_modules",
-  ".bin",
-  "remotion",
-);
+export const remotionBin = path.join(workspaceRoot, "node_modules", ".bin", "remotion");
 
-export const publicDirArg = (projectDir) =>
-  `--public-dir=${path.join(projectDir, "public")}`;
+export const publicDirArg = (projectDir) => `--public-dir=${path.join(projectDir, "public")}`;
 
 export const run = (command, args, options = {}) => {
   const result = spawnSync(command, args, {
@@ -134,3 +131,21 @@ export const run = (command, args, options = {}) => {
     process.exit(result.status ?? 1);
   }
 };
+
+// 仅写本期可再生文件，避免跟随现存链接覆盖原素材。
+export function writeWorkFile(dir, subdir, name, content) {
+  const work = path.join(dir, "work");
+  const folder = path.join(work, subdir);
+  for (const entry of [work, folder]) {
+    if (!existsSync(entry)) mkdirSync(entry);
+    if (realpathSync(entry) !== path.join(realpathSync(dir), path.relative(dir, entry)))
+      throw new Error("输出目录不能指向工程外 " + entry);
+  }
+  const temp = path.join(folder, "." + randomUUID() + ".tmp");
+  try {
+    writeFileSync(temp, content, {flag: "wx"});
+    renameSync(temp, path.join(folder, name));
+  } finally {
+    rmSync(temp, {force: true});
+  }
+}

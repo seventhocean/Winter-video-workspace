@@ -4,15 +4,19 @@ import {
   readFileSync,
   readdirSync,
   realpathSync,
-  statSync,
+  mkdirSync,
+  renameSync,
+  rmSync,
+  rmdirSync,
   writeFileSync,
 } from "node:fs";
-import {createHash} from "node:crypto";
+import {createHash, randomUUID} from "node:crypto";
 import {createReadStream} from "node:fs";
 import path from "node:path";
 import {projectsRoot, workspaceRoot} from "./lib.mjs";
 
-export const defaultRetentionDays = 30;
+import {defaultRetentionDays} from "./config.mjs";
+export {defaultRetentionDays};
 
 export const readProject = (projectDir) => {
   const projectPath = path.join(projectDir, "project.json");
@@ -21,10 +25,13 @@ export const readProject = (projectDir) => {
 };
 
 export const writeProject = (projectDir, project) => {
-  writeFileSync(
-    path.join(projectDir, "project.json"),
-    `${JSON.stringify(project, null, 2)}\n`,
-  );
+  const temp = path.join(projectDir, ".project-" + randomUUID() + ".tmp");
+  try {
+    writeFileSync(temp, JSON.stringify(project, null, 2) + "\n", {flag: "wx"});
+    renameSync(temp, path.join(projectDir, "project.json"));
+  } finally {
+    rmSync(temp, {force: true});
+  }
 };
 
 export const addDays = (iso, days) =>
@@ -34,9 +41,7 @@ export const lifecycleFor = (project) => ({
   state:
     project?.lifecycle?.state ??
     (project?.deliveryStatus === "delivered" ? "delivered" : "active"),
-  retentionDays: Number(
-    project?.lifecycle?.retentionDays ?? defaultRetentionDays,
-  ),
+  retentionDays: Number(project?.lifecycle?.retentionDays ?? defaultRetentionDays),
   keep: project?.lifecycle?.keep === true,
   deleteAfter: project?.lifecycle?.deleteAfter ?? null,
 });
@@ -86,28 +91,62 @@ export const hashFile = async (file) => {
 };
 
 export const assertExternalDelivery = (file) => {
-  const target = existsSync(file) || lstatSync(file, {throwIfNoEntry: false})?.isSymbolicLink()
-    ? realpathSync(file)
-    : path.join(realpathSync(path.dirname(file)), path.basename(file));
-  const relative = path.relative(realpathSync(workspaceRoot), target);
-  if (
-    relative === "" ||
-    (relative !== ".." && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative))
-  ) {
-    throw new Error(`正式交付必须位于工作区之外：${file}`);
+  const root = realpathSync(workspaceRoot);
+  // 在创建目录前先解析最近存在的祖先，阻止交付路径通过链接落回工作区。
+  let ancestor = path.resolve(file);
+  while (!lstatSync(ancestor, {throwIfNoEntry: false})) ancestor = path.dirname(ancestor);
+  const physical = path.resolve(
+    realpathSync(ancestor),
+    path.relative(ancestor, path.resolve(file)),
+  );
+  for (const candidate of [path.resolve(file), physical]) {
+    const relative = path.relative(root, candidate);
+    if (
+      relative !== ".." &&
+      !relative.startsWith(".." + path.sep) &&
+      !path.isAbsolute(relative)
+    ) {
+      throw new Error("正式交付必须位于工作区之外 " + file);
+    }
   }
 };
 
-export const assertSafeProjectDir = (projectDir) => {
-  const root = path.resolve(projectsRoot);
-  const target = path.resolve(projectDir);
-  if (target === root || !target.startsWith(`${root}${path.sep}`)) {
-    throw new Error(`拒绝清理项目根目录之外的路径：${target}`);
+export function assertSafeProjectDir(projectDir) {
+  const parts = projectIdFor(projectDir).split(path.sep);
+  if (
+    !parts.every((name) => /^[a-z0-9][a-z0-9-]*$/.test(name)) ||
+    !(parts.length === 1 || (parts.length === 2 && /^\d{4}-\d{2}-\d{2}$/.test(parts[0])))
+  ) {
+    throw new Error("拒绝处理项目边界之外的路径 " + projectDir);
   }
-  if (!existsSync(path.join(target, "project.json"))) {
-    throw new Error(`拒绝清理缺少 project.json 的目录：${target}`);
+  if (parts.length === 2 && existsSync(path.join(path.dirname(projectDir), "project.json")))
+    throw new Error("项目嵌套在旧工程内 " + projectDir);
+  const expected = path.join(realpathSync(workspaceRoot), "projects", ...parts);
+  if (
+    realpathSync(projectDir) !== expected ||
+    !lstatSync(path.join(projectDir, "project.json")).isFile()
+  ) {
+    throw new Error("拒绝处理符号链接或未登记项目 " + projectDir);
   }
-  if (!statSync(target).isDirectory()) {
-    throw new Error(`项目路径不是目录：${target}`);
+}
+
+// 交付、保留策略变更和确认清理互斥。进程中断留下的锁需核实后手工移除。
+export async function withLockedProject(dir, action) {
+  assertSafeProjectDir(dir);
+  const lock = path.join(dir, ".lifecycle-lock");
+  try {
+    mkdirSync(lock);
+  } catch (error) {
+    if (error?.code === "EEXIST")
+      throw new Error("项目当前已锁定，请确认无并发交付或清理后再处理 " + lock);
+    throw error;
   }
-};
+  try {
+    const project = readProject(dir);
+    if (!project || (project.projectId && project.projectId !== projectIdFor(dir)))
+      throw new Error("工程登记与目录不一致 " + dir);
+    return await action(project);
+  } finally {
+    if (existsSync(lock)) rmdirSync(lock);
+  }
+}

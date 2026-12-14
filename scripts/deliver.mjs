@@ -1,129 +1,66 @@
-import {
-  copyFileSync,
-  createReadStream,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  statSync,
-  writeFileSync,
-} from "node:fs";
-import {createHash} from "node:crypto";
+import {constants, copyFileSync, existsSync, mkdirSync, statSync} from "node:fs";
 import path from "node:path";
 import {getProjectDir} from "./lib.mjs";
-import {assertExternalDelivery} from "./project-lifecycle.mjs";
+import {
+  assertExternalDelivery,
+  hashFile,
+  withLockedProject,
+  writeProject,
+} from "./project-lifecycle.mjs";
+import {inferRole, recordDelivery, verifyDelivery} from "./deliveries.mjs";
 
-const hashFile = async (file) => {
-  const hash = createHash("sha256");
-  for await (const chunk of createReadStream(file)) {
-    hash.update(chunk);
-  }
-  return hash.digest("hex");
-};
-
-const recordDelivery = (projectDir, source, target, sha256) => {
-  const projectPath = path.join(projectDir, "project.json");
-  if (!existsSync(projectPath)) {
-    console.warn(`项目缺少 project.json，已完成交付但无法登记生命周期：${projectPath}`);
-    return;
-  }
-
-  const project = JSON.parse(readFileSync(projectPath, "utf8"));
-  const existingDeliveries = Array.isArray(project.deliveries)
-    ? project.deliveries
-    : project.delivery
-      ? [project.delivery]
-      : [];
-  const previousDelivery = existingDeliveries.find(
-    (entry) => entry.path === target && entry.sha256 === sha256,
+const args = process.argv.slice(2);
+const flags = args.filter((arg) => arg.startsWith("--"));
+const [ref, sourceArg, dest, name, ...extra] = args.filter((arg) => !arg.startsWith("--"));
+if (
+  !sourceArg ||
+  !dest ||
+  extra.length ||
+  flags.length > 1 ||
+  flags.some((flag) => !/^--role=(video|subtitle|cover|attachment|history)$/.test(flag))
+) {
+  throw new Error(
+    "用法 npm run deliver -- <项目> <输出文件> <交付目录> [文件名] [--role=video|subtitle|cover|attachment|history]",
   );
-  const sameRecordedDelivery = Boolean(previousDelivery);
-  const deliveredAt =
-    (sameRecordedDelivery && previousDelivery?.deliveredAt) ||
-    new Date().toISOString();
-  const configuredRetention = Number(project.lifecycle?.retentionDays ?? 30);
-  const retentionDays =
-    Number.isInteger(configuredRetention) && configuredRetention > 0
-      ? configuredRetention
-      : 30;
-  const keep = project.lifecycle?.keep === true;
-  const deleteAfter = keep
-    ? null
-    : new Date(
-        new Date(deliveredAt).getTime() + retentionDays * 24 * 60 * 60 * 1000,
-      ).toISOString();
+}
+const dir = getProjectDir(ref);
+const source = path.resolve(dir, sourceArg);
+if (!statSync(source).isFile()) throw new Error("交付源必须是文件");
+const filename = name ?? path.basename(source);
+if (!filename || filename.includes("/") || [".", ".."].includes(filename))
+  throw new Error("交付名称只能是文件名");
+const target = path.resolve(dest, filename);
+assertExternalDelivery(target);
+const role = flags[0]?.slice("--role=".length) ?? inferRole(target);
+if (role === "video" && (inferRole(source) !== "video" || inferRole(target) !== "video"))
+  throw new Error("正式成片需要视频文件名");
 
-  project.deliveryStatus = "delivered";
-  const relativeSource = path.relative(projectDir, source);
-  const delivery = {
-    source: relativeSource.startsWith("..") ? source : relativeSource,
+await withLockedProject(dir, async (project) => {
+  const sha256 = await hashFile(source);
+  const entry = {
+    source: path.relative(dir, source),
     path: target,
     sha256,
-    deliveredAt,
+    role,
+    deliveredAt: new Date().toISOString(),
   };
-  project.delivery = delivery;
-  project.deliveries = [
-    ...existingDeliveries.filter((entry) => entry.path !== target),
-    delivery,
-  ];
-  project.lifecycle = {
-    state: "delivered",
-    retentionDays,
-    keep,
-    deleteAfter,
-  };
-  writeFileSync(projectPath, `${JSON.stringify(project, null, 2)}\n`);
-};
-
-const projectDir = getProjectDir(process.argv[2]);
-const sourceArg = process.argv[3];
-const deliveryDirArg = process.argv[4];
-const outputName = process.argv[5];
-
-if (
-  outputName &&
-  (outputName.includes("/") || outputName === "." || outputName === "..")
-) {
-  throw new Error("交付名称只能是文件名，不能包含目录");
-}
-
-if (!sourceArg || !deliveryDirArg) {
-  throw new Error(
-    "用法：npm run deliver -- <项目名> <工程内输出或绝对路径> <当天交付目录> [交付文件名]",
-  );
-}
-
-const source = path.isAbsolute(sourceArg)
-  ? sourceArg
-  : path.resolve(projectDir, sourceArg);
-if (!existsSync(source) || !statSync(source).isFile()) {
-  throw new Error(`成片不存在：${source}`);
-}
-
-const deliveryDir = path.resolve(deliveryDirArg);
-mkdirSync(deliveryDir, {recursive: true});
-const target = path.join(deliveryDir, outputName ?? path.basename(source));
-assertExternalDelivery(target);
-
-const sourceHash = await hashFile(source);
-if (existsSync(target)) {
-  const targetHash = await hashFile(target);
-  if (sourceHash === targetHash) {
-    recordDelivery(projectDir, source, target, sourceHash);
-    console.log(`交付文件已经存在且哈希一致：${target}`);
-    console.log("已补记交付状态与清理日期。");
-    process.exit(0);
+  const changed = recordDelivery(project, entry);
+  if (existsSync(target)) {
+    if (!statSync(target).isFile() || (await hashFile(target)) !== sha256)
+      throw new Error("目标位置已存在不同内容的同名文件，拒绝覆盖 " + target);
+  } else {
+    mkdirSync(path.dirname(target), {recursive: true});
+    assertExternalDelivery(target);
+    copyFileSync(source, target, constants.COPYFILE_EXCL);
   }
-  throw new Error(`交付目录存在同名但内容不同的文件：${target}`);
-}
-
-copyFileSync(source, target);
-const targetHash = await hashFile(target);
-if (sourceHash !== targetHash) {
-  throw new Error("复制完成但哈希不一致，已停止交付");
-}
-
-recordDelivery(projectDir, source, target, targetHash);
-
-console.log(`交付完成：${target}`);
-console.log(`SHA-256：${targetHash}`);
-console.log("已登记交付状态；可用 npm run projects 查看预计清理日期。");
+  await verifyDelivery(entry);
+  if (changed) writeProject(dir, project);
+  console.log(changed ? "已登记交付" : "重复交付，保留原记录和期限", role, target);
+  console.log("SHA-256", sha256);
+  console.log(
+    "项目状态",
+    project.lifecycle?.state,
+    "预计删除日",
+    project.lifecycle?.deleteAfter ?? "未安排",
+  );
+});
