@@ -34,5 +34,6 @@
 - [日常命令与生命周期](README.md) · [当前制作路线](docs/video-skills.md) · [讲解片创作与参考镜头](docs/benchmark-tech-explainer.md) · [时间轴与成片质检](docs/timing-qa.md)。
 - 工作区默认值、上海日期及本机外部路径以 [scripts/config.mjs](scripts/config.mjs) 为准。本片明确要求优先。画幅变动时同步项目登记、实际构图和渲染入口。项目名只用小写字母、数字和连字符。
 - 首次制作前运行 `npm run check`，按所需能力选择 `check:remotion`、`check:hyperframes`、`check:shotcraft` 或 `check:threeui`。冷备 Skill 从三大仓库直读。
-- 科技讲解先明确观众收益、真实证据、重点镜头和可留白处。按实测词点写视觉编排表，画面与拟音共用事件。风格、运镜、配乐依题材决定。个人配音按 [winter-voice-dubbing](../Winter-private-skill/winter-voice-dubbing/SKILL.md) 执行。
+- 科技讲解先明确观众收益、真实证据、重点镜头和可留白处。写代码前按[讲解片规范](docs/benchmark-tech-explainer.md)在本期 `work/visual-storyboard.md` 写清每镜的词点、起幅、主动作、落幅和下一镜如何承接。用[镜头索引](docs/shot-library.md)按表达目的选参考，优先打磨开头、关键证据和结果。画面与拟音共用事件，检查镜内帧和跨镜预响。
+- 视觉按题材选择。优先把真实操作、状态变化和前后差异拍清楚，避免整片套框、文字堆叠和无意义的持续推拉。阅读与截图时允许静止。[共享组件](shared/README.md)按需使用，背景、角标、运镜和音乐均由本片决定。个人配音按 [winter-voice-dubbing](../Winter-private-skill/winter-voice-dubbing/SKILL.md) 执行。
 - 检查关键帧、终版 MP4 和小屏可读性，分别记录实测、实际观看与用户采用情况。交付后以 `project.json` 为准。附件或历史样片单独交付不启动清理。清理预览和确认须核验所有当前交付文件，异常跳过。

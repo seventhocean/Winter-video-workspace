@@ -171,7 +171,11 @@ test("命令生成字幕、事件和小屏图，识别过期结果及视频帧�
     captions: [{start: 0, end: 0.7, text: "测试"}],
   };
   writeFileSync(timing, JSON.stringify(data));
+  assert.match(ok("cues", id, "--shot", "title", "30"), /持续帧数 28/);
+  assert.equal(existsSync(path.join(dir, "work/sync/cues.json")), false);
+  assert.notEqual(run("cues", id, "--shot", "title", "unknown").code, 0);
   ok("cues", id);
+  ok("cues", id, "--check");
   ok("cues", id, "src/timeline.json", "--check");
   writeFileSync(timing, JSON.stringify({...data, totalFrames: 360}));
   assert.notEqual(run("cues", id, "src/timeline.json", "--check").code, 0);

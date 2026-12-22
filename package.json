@@ -36,7 +36,8 @@
     "verify": "node scripts/verify-deliveries.mjs",
     "cues": "node scripts/cues.mjs",
     "qa": "node scripts/qa.mjs",
-    "check:voice": "node scripts/check-workspace.mjs voice"
+    "check:voice": "node scripts/check-workspace.mjs voice",
+    "shots": "node scripts/shots.mjs"
   },
   "dependencies": {
     "@react-three/fiber": "9.7.0",

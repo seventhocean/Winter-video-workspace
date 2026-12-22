@@ -5,7 +5,7 @@
 | 任务 | 选用入口 | 先验证什么 |
 | --- | --- | --- |
 | 真人口播新片 | [Winter Video Agent](../../winter-video-agent/skills/winter-video-agent/SKILL.md) | 在其独立仓库执行，不要求本工作区的旧口播底座 |
-| 科技讲解、实操演示、独立动画 | [讲解片规范](benchmark-tech-explainer.md) 和当前引擎的制作 Skill | `new:blank` 只建目录和登记，按本片内容定制 |
+| 科技讲解、实操演示、独立动画 | [讲解片规范](benchmark-tech-explainer.md)、[镜头索引](shot-library.md) 和当前引擎的制作 Skill | `new:blank` 只建目录和登记，按本片内容定制 |
 | React、逐帧动画、Three.js、p5.js | 当前客户端 Remotion 插件或根目录共享依赖 | `npm run check:remotion`。Remotion 的入口为 `src/index.ts` |
 | HTML 和网页混剪 | [HyperFrames](../../Winter-third-party-skill/hyperframes/SKILL.md) 或当前插件 | `npm run check:hyperframes` 离线检查固定版本。用 `npm run hyperframes -- lint <项目目录>` 和 `inspect` 检查 HTML |
 | 网页和产品宣传 | [video-shotcraft](../../Winter-third-party-skill/video-shotcraft/SKILL.md) | `npm run check:shotcraft`。模板用 `new:shotcraft`，也可按需读单个镜头配方。确认脱敏数据后采集 2x 页面和布局 |
