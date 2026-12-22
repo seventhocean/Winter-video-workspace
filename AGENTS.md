@@ -29,6 +29,10 @@
 - `/Users/winter/Movies/VoiceRefs/`：Winter 个人黄金参考干声母带与豆包复刻速查卡（永久保留，独立于工作区 30 天自动清理）。
 - `../winter-video-references/threeui/`：可选的 ThreeUI 视觉源码资产库（也可通过 `THREEUI_ROOT` 指向其他克隆）；只读取并把选中的 Community 源码复制进单期项目适配，不在仓库内安装依赖，不作为工作区硬依赖。
 
+## 纯 AI 视频的跨期复用
+
+本工作区优先发展无需真人出镜的 AI 视频。新片先看本期素材，再查[发展路线](docs/roadmap.md)和[跨期经验](docs/episode-lessons.md)。把适用的旧经验和这期要验证的变化写进已有分镜。收尾时将实际结果、适用条件或失败原因补回经验记录，明确哪些结论仍待确认。保持用户当期要求优先，避免为了复用而改变选题。
+
 ## 执行入口
 
 - [日常命令与生命周期](README.md) · [当前制作路线](docs/video-skills.md) · [讲解片创作与参考镜头](docs/benchmark-tech-explainer.md) · [时间轴与成片质检](docs/timing-qa.md)。

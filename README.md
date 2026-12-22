@@ -4,6 +4,10 @@
 
 [工作区规则](AGENTS.md) · [制作入口](docs/video-skills.md) · [讲解片编排](docs/benchmark-tech-explainer.md) · [镜头索引](docs/shot-library.md) · [共享组件](shared/README.md) · [事件与质检](docs/timing-qa.md)
 
+## 纯 AI 视频创作
+
+看[发展路线与给 Gemini 的开工提示](docs/roadmap.md)。开工前按本期难点查[跨期经验](docs/episode-lessons.md)，收尾时补上复用结果、反例或新发现。真人出镜的口播片由相邻的 Winter Video Agent 制作。
+
 ## 开工
 
 在根目录运行命令。新工程默认 16:9、1920×1080、30fps，日期按上海时间。默认值与路径集中在 [config.mjs](scripts/config.mjs)。按本期要求同步调整项目登记与实际合成。保留旧片原画幅。

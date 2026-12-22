@@ -2,6 +2,8 @@
 
 先按 [Project 路由表](../../AGENTS.md) 选择工作区。以下路径按本机 Project 目录布局解析。新片用本工作区的 [当前规格](../AGENTS.md)，历史工程按项目登记和实际合成保留。
 
+本工作区以纯 AI 视频为主。先按[发展路线](roadmap.md)和[跨期经验](episode-lessons.md)确定本期要验证的画面，再按下表选择执行入口。
+
 | 任务 | 选用入口 | 先验证什么 |
 | --- | --- | --- |
 | 真人口播新片 | [Winter Video Agent](../../winter-video-agent/skills/winter-video-agent/SKILL.md) | 在其独立仓库执行，不要求本工作区的旧口播底座 |
