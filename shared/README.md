@@ -5,8 +5,8 @@
 | 部件 | 适用情况 | 调用时注意 |
 | --- | --- | --- |
 | `DotMatrixStage` | 界面周边留白较大，用环境色托住主体 | 先取视频，再取图片，缺省用渐变。媒体路径相对 public。点阵跟随传入的相机参数 |
-| `CinemaCaptionBar` | 深底无框字幕 | 传入当前时间坐标下的起止帧。浅底另做反色或局部遮罩 |
-| `CornerCredit`、`ChapterMark` | 署名或章节定位 | 和应用导航、画面标签冲突时让出位置 |
+| `CinemaCaptionBar` | 深底无框字幕 | 传入当前时间坐标下的起止帧。暖纸/深底交替的自动双色无框大字写法参考 `2026-12-21/ai-web-makeover/src/rework/Full.tsx` |
+| `CornerCredit`、`ChapterMark` | 署名或章节定位 | 暖纸底可对 `CornerCredit` 套 `filter: invert(1)` 自动反色；和应用导航、画面标签冲突时让出位置 |
 | `TiltFrame3D` | 斜入场、透视转正 | 由调用方传逐帧角度和位移。看文字时回正 |
 | `VirtualCursor` | 路径移动、按下和涟漪 | 路径帧严格递增，坐标相对定位容器。默认用当前 Sequence 的帧，也可传 `localFrame` |
 | `PhysicalKeycap` | 快捷键或动词的按下反馈 | 用事件控制 `pressed` 的起止，两种状态由调用方切换 |

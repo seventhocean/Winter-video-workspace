@@ -15,9 +15,19 @@
 | 自动配音 | [winter-voice-dubbing](../../Winter-private-skill/winter-voice-dubbing/SKILL.md) | 豆包 2.0 专属克隆 `S_pGGnXXl12`，`seed-icl-2.0`，带 `--instruction`、`--speech-rate 10`、`--subtitle`。声线和语速变动后更新词点 |
 | 一手官网证据 | [web-access](../../Winter-third-party-skill/web-access/SKILL.md) | 明确所需页面与证据，确认个人和敏感信息处理情况 |
 
-## 专项能力
+## 专项能力与特效配方库
 
-私有仓库按需直读 `gen-image`、`gen-video`、`winter-cover-style`、`winter-video-image-style`、`winter-publish-check` 和 `ah-douyin-clean-downloader`。第三方仓库的 `dbs` 系列用于文案，精选动效 Skill（`disney-animation-rule-skill`、`brand-launch-video-star`、`fisheye-motion`、`ruler-progress-render`）可按需直读用于动效张力与微组件设计。按授权范围处理参考下载和逐字稿。全局 Skill 列表不决定本地仓库是否可用。
+- **私有仓库按需直读**：`gen-image`、`gen-video`、`winter-cover-style`、`winter-video-image-style`、`winter-publish-check`、`winter-creator-teardown`（抖音/小红书博主定位、下载、豆包 ASR 转写与视频话术拆解）和 `ah-douyin-clean-downloader`。
+- **自造 B-roll 与真实演示素材通道（抽象/无现成实片段落优先造素材，禁止退化为白卡 PPT；严格遵守免费优先纪律）**：
+  - **动态 B-roll 视频（免费优先硬规则）**：默认**优先使用两路已有额度通道**——① 网页端 **Google Flow**（`https://flow.google.com/`，本机 Chrome `Profile 5 · Fish` / `orange fish` 已登录就绪，见本机 `~/.web-access/site-patterns/flow.google.com.md`）；② 本机原生桌面软件 **Muse**（`/Applications/Muse.app`，`com.meta.endo`，可直接在对话里生成 Muse Video 2 / Muse Image 2 素材）。**严禁未经用户确认擅自调用付费的 APIMart `gen-video`**（仅当这两路不可用或用户显式指定 Seedance/APIMart 时才可启用）。
+  - **2K 真实对比图与多图真融合**：优先选用本机 `/Applications/Muse.app`（Muse Image 2）、Google Flow（`Create Image` / Nano Banana 3）或低价 `gen-image`（`gemini-nano-banana-2.1-ext` 2K 约 `$0.014`）；需要高一致性多图融合大片时可用 `gpt-image-2.6-ext --version sunburst`；真人出镜封面继续按 `winter-cover-style` 锁定 `gpt-image-2.5-flare`。
+  - 绝不在任何文档、配置或日志中记录凭据、Cookie 或 Token；站点操作经验沉淀在 `~/.web-access/site-patterns/`。
+- **动效法则与高能特效源码（核心记忆点镜头必查）**：
+  - 动效张力法则：[disney-animation-rule-skill](../../Winter-third-party-skill/disney-animation-rule-skill/SKILL.md)（预备 → 爆发 → 过冲 → 刹停，拒绝全片机械线性 fade-in）。
+  - Remotion `.tsx` 特效配方库：`../../winter-video-references/video-shotcraft/demos/`（`camera/crash-zoom-punch`、`camera/steep-tilt-glide`、`effects/scanline-annotate-focus`、`effects/slam-entrance-moves`、`ui-entrance/bezier-source-converge-merge`、`data/before-after-slider-scrub`、`ui-entrance/page-waterfall-wall` 等）。
+  - 109 个讲解高频特效参考：`../../winter-video-references/video-talkcraft/demos/`（`grid-to-hero`、`motion-blur-slam-in`、`whip-pan-transition`、`number-counter`、`filmstrip-conveyor`、`reticle-lock-on`、`overexpose-flip-transition` 等）。
+  - WebGL / 3D 视觉特效：`../../winter-video-references/threeui/src/package-components/` 与工作区已装的 `@remotion/motion-blur`、`@remotion/three`、`three`。
+- 第三方仓库的 `dbs` 系列用于文案。按授权范围处理参考下载和逐字稿。全局 Skill 列表不决定本地仓库是否可用。
 
 ## 历史兼容
 

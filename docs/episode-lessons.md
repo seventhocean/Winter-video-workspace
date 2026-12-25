@@ -7,6 +7,10 @@
 | 选中了一个方案，下一镜怎么接 | [WEB-CHOICE](#web-choice) | 整片采用，有同时间点新旧版对照 |
 | 如何演示功能还可用 | [WEB-PROOF](#web-proof) | 本地交互实测，成片截图重现 |
 | 工具实测不如预期，怎么讲清楚 | [SKY-TEST](#sky-test) | 有制作记录，未据此判定采用 |
+| 画面太黑太闷、套框过多，怎么定底色和字幕 | [PAPER-CANVAS](#paper-canvas) | 整片采用，有旧版黑底套框与采用版暖纸交替对照 |
+| 画面像静态 PPT、节奏太慢没记忆点怎么办 | [PACE-FX](#pace-fx) | 拆解本机 4 支示例片与 2026-12-23 首版样片反例总结 |
+| 特效堆多了显吵显碎，怎么兼顾流畅与高级感 | [STUDIO-ONETAKE](#studio-onetake) | 反例已复盘：纯暖白棚遇到无实片段落易退化为大白底文字 PPT |
+| 缺现成素材的抽象/对比/限制段如何拒绝 PPT 保持抓人 | [FREDTALK-DENSE](#fredtalk-dense) | `2026-12-23/meta-muse2-review` v4 重构版获 Winter 确认，全片 + 双封面 4/4 SHA-256 交付 |
 
 ## WEB-CHOICE
 
@@ -29,6 +33,38 @@
 
 - 依据为 `2026-12-17/freefall-skydive-review` 第六幕，见[跨项目记录](benchmark-tech-explainer.md)。目前有工程记录，用户采用与平台表现待核实。
 - 下次验证时对齐版本、输入和环境。条件不一致时分别陈述观察，不把个例推成普遍结论。
+
+## PAPER-CANVAS
+
+**暖纸点阵底与全屏原画交替，去套框，用无底框双色字幕。** 解释、拆解、对比与收尾清单优先用暖纸灰细点阵底（`#F4F2EB`）；展示实景录屏、AI 样片或作品时直接全屏铺开（深底 `#121519`）。不要因为本期部分视频素材偏暗，就把全片做成暗黑影院底或堆满暗色信息卡片。字幕走无底框大字（纸底炭黑字配柔白晕、深底暖白字配底部柔暗渐变），右上角 `CornerCredit` 在纸底自动反色。
+
+- 依据为 `2026-12-21/ai-web-makeover` 最终采用版（1080p60，永久保留）。看 `work/v2/全片抽帧.jpg`、`work/qa/三选一-原版与采用版.jpg`、`src/rework/design.tsx` 与 `src/rework/Full.tsx`。配色基线为暖纸 `#F4F2EB`、炭黑 `#121519`、朱红 `#ff502a`（问题/序号/重点划线），深底高亮结果用 `#c5fb61` 或随本期证据原图调整为单一辅助色。
+- 2026-12-22 Winter 确认采用新版整片，2026-12-23 已清理该工程旧版黑底整片、试剪与中间分段缓存，仅保留最终采用版。
+- 下次验证换到“AI 视频热点拆解（含大量电影感暗调样片）”题材，观察全屏样片切回暖纸点阵底的明暗呼吸是否顺畅，以及小屏下无框大字与榜单裁切的可读性。
+
+## PACE-FX
+
+**克制配色 ≠ 静态慢节奏；每 1.5–2.5 秒推进一次视觉变化，核心记忆点直接移植本机特效配方。** 暖纸底不等于平淡——参考本机 4 支示例片（`~/Downloads/示例/` A/B/C 与「一只桌子」）：开场 3–5 秒用 0.8s 电影快切或 3D 纵深作品墙猛推立钩子；痛点用高频亮灯/真实画面撕裂；转折与数据用滚数、3D 倾斜扫光推近、贝塞尔多源汇聚和 `CrashZoom` 冲击变焦。不要把静态截图干放 3–6 秒，也不要手写一堆机械的 `opacity / translateY` 淡入。
+
+- 依据为 `2026-12-23/meta-muse2-review` 首版样片反例（Winter 明确指出“节奏太慢，没什么核心记忆点”）与本机 4 支参考片每 1.5s 抽帧拆解。
+- 写核心镜头代码前，先从 `winter-video-references/video-shotcraft/demos/`（`.tsx` 原生配方）、`video-talkcraft/demos/`（109 个高频讲解动效）、`threeui` 与 `disney-animation-rule-skill` 选定并读透具体源码再移植，在 `work/visual-storyboard.md` 写明每处记忆点绑定的配方名。
+- 下次验证在 `2026-12-23/meta-muse2-review` v2 样片检验“快切钩子 + 3D 墙 + 滚数扫光 + 贝塞尔聚变冲入播客”的节奏与记忆点反馈。
+
+## STUDIO-ONETAKE
+
+**（已修正边界）纯暖白 3D 摄影棚只适合自带强物理装置/动画角色演戏的段落，绝不能拿来做大段无实片文字卡。** 2026-12-25 `2026-12-23/meta-muse2-review` 首版全片导入剪映复审时，Winter 明确指出前半段（榜单/割裂感）与后半段（Muse Image 2 / 三条限制）在暖白棚里退化为“大片空白 + 中间放白圆角文字卡 + 简单放大”，沦为 PPT 让人看不下去。因此全片两处红框全面转向 [FREDTALK-DENSE](#fredtalk-dense)，旧版交付已退位归档。
+
+## FREDTALK-DENSE
+
+**文案与节奏看「一只桌子」，画面质感与视觉抓力看 `feedback/`（FredTalk AI）：拒绝大白底文字 PPT，缺现成实片的段落直接自造真实图片与 AI B-roll 铺满画面。**
+核心视觉语法：
+1. **满屏暗调电影高对比铺底**：用实播视频、暗化虚化实片或 2K 暗调电影工作台底图填满 16:9 画面，零空洞纯色留白；
+2. **用“真实视觉演戏”代替文字说明**：对比用满屏双实片/双真图扫光拉帘 + 红线划掉旧观念；多图融合直接喂 3 张真参考图融出 2K 大片并演示能量汇聚；数据/痛点用 3×3 监控视频墙红框点名、物理撕裂文字、高密度紫蓝 NLE 多轨波形与双环形实时掉电仪表盘；
+3. **缺素材可以自己造（动态 B-roll 严格遵守免费优先）**：动态 B-roll 默认优先走 **Google Flow**（`https://flow.google.com/`，Chrome `Profile 5 · Fish` / `orange fish` 已登录，见 `~/.web-access/site-patterns/flow.google.com.md`）与本机桌面软件 **Muse**（`/Applications/Muse.app`）已有额度；**严禁未经确认擅自烧付费的 APIMart `gen-video`**（本期 5s Seedance 2.0 实耗 `17.72 credits` 作为费用教训留档）。静态演示图优先用 Muse.app / Google Flow 或低价 `gen-image`（`gemini-nano-banana-2.1-ext`），高一致多图融合再用 `gpt-image-2.6-ext/sunburst`。
+
+- 依据为 `2026-12-23/meta-muse2-review` v4 终版（永久保留，16:9 1080p60，`121.00s`，`95 MB`，入口 `src/Film.tsx`、`src/studio/StudioWorld.tsx`、`src/studio/StudioAct04Extend.tsx`、`src/studio/StudioAct050607.tsx`），配套 `public/gen/` 8 张自造 2K/1K 真实图与 `public/clips/broll-cinema-1080p.mp4`（Seedance 2.0 5.04s 1080p 工业机械臂火花大片）。
+- 2026-12-25 Winter 正式确认采用终版全片、字幕及 3:4 / 4:3 电光蓝暗室工作台封面（4/4 SHA-256 交付，旧版已退位清理）。技术 QA 0 错误（`-14.4 LUFS`，`-2.1 dBTP`），已目检 `work/qa/全片抽帧-v2.jpg` 与 `work/qa/mobile.jpg`。工程硬经验：① 监控墙等高并发多格画面仅对高亮焦点格挂实时 `<OffthreadVideo>`（每帧 ≤3 路），背景暗格用高清图微动，121s 1080p60 渲染耗时由预计 36 分钟压至 9 分 40 秒；② `build_timeline.py` 把 `AI`、`模型`、`生图模型`、`参考图` 等高频词加入 `PROTECTED_SPANS` 消除断词。平台发布与完播数据待实测。
+- 下次验证：开工前直接列 3–6 件“自造图 + 动态 B-roll 清单”，优先调用 Google Flow（`orange fish` 账号）与 Muse 免费额度把暗调氛围铺底也升级为真动态视频，并在渲染整片前固定执行“12 帧全片联系表防 PPT 门禁”。
 
 ## 后续怎么补
 
